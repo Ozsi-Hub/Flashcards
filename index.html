@@ -97,9 +97,9 @@
     <!-- ================= 1. FÜL: FLASHCARD ================= -->
     <div id="tabContent0" class="tab-content">
       <div id="card" onclick="flipCard()" class="h-36 bg-slate-800/80 border border-slate-700/60 rounded-xl flex flex-col items-center justify-center p-4 cursor-pointer hover:bg-slate-800 transition shadow-inner">
-        <span id="cardLabel" class="text-xs text-indigo-400 mb-1 uppercase tracking-wider font-medium">Angol szó:</span>
-        <span id="cardText" class="text-2xl font-bold text-center text-slate-100">Töltsd be a szavakat</span>
-        <span id="cardHint" class="text-xs text-slate-400 mt-2">(Kattints a fordításhoz)</span>
+        <span id="cardLabel" class="text-xs text-indigo-400 mb-1 uppercase tracking-wider font-medium"></span>
+        <span id="cardText" class="text-2xl font-bold text-center text-slate-100"></span>
+        <span id="cardHint" class="text-xs text-slate-400 mt-2"></span>
       </div>
       
       <div id="cardRatingBox" class="hidden grid grid-cols-2 gap-2 mt-3">
@@ -270,6 +270,13 @@
       return text;
     }
 
+    function getEnCardLabel() {
+      if (activeWords.length > 0 && studyMode === 'smart') {
+        return t('cardLabelEnSmart', { weight: activeWords[currentIndex].weight });
+      }
+      return t('cardLabelEnNormal');
+    }
+
     function renderLocalizedTexts() {
       document.documentElement.lang = t('htmlLang') || 'hu';
 
@@ -321,10 +328,13 @@
       document.getElementById('bugReportLink').innerText = t('bugReportLink');
 
       if (activeWords.length === 0) {
+        document.getElementById('cardLabel').innerText = getEnCardLabel();
         document.getElementById('cardText').innerText = t('cardPromptEmpty');
         document.getElementById('cardHint').innerText = t('cardHintToHu');
       } else {
-        showCard();
+        document.getElementById('cardLabel').innerText = isFlipped ? t('cardLabelHu') : getEnCardLabel();
+        document.getElementById('cardText').innerText = isFlipped ? activeWords[currentIndex].hu : activeWords[currentIndex].en;
+        document.getElementById('cardHint').innerText = isFlipped ? t('cardHintToEn') : t('cardHintToHu');
       }
 
       const savedFeedback = localStorage.getItem('userFeedback');
@@ -648,13 +658,6 @@
       } else if (activeTabId === 'tabContent3') {
         initQuiz();
       }
-    }
-
-    function getEnCardLabel() {
-      if (studyMode === 'smart') {
-        return t('cardLabelEnSmart', { weight: activeWords[currentIndex].weight });
-      }
-      return t('cardLabelEnNormal');
     }
 
     function showCard() {
