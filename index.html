@@ -1,12 +1,24 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NLHHGR7L');</script>
+  <!-- End Google Tag Manager -->
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Okos Szószedet Tanuló App</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-start p-4 selection:bg-indigo-500 selection:text-white">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NLHHGR7L"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
   <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-800/80 mt-2">
     
@@ -97,7 +109,7 @@
         <button onclick="startListening()" class="bg-violet-600 hover:bg-violet-500 text-white p-4 rounded-full shadow-lg shadow-violet-600/30 transition flex items-center justify-center scale-110">
           🎤
         </button>
-        <button onclick="nextVoiceCard()" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-5 py-2.5 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➔</button>
+        <button onclick="nextVoiceCard(true)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-5 py-2.5 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➔</button>
       </div>
     </div>
 
@@ -105,7 +117,7 @@
     <div id="tabContent2" class="tab-content hidden">
       <div class="text-xs text-slate-400 text-center mb-2">Kattints egy rejtett angol szóra, majd a magyar párjára!</div>
       <div class="grid grid-cols-2 gap-3 min-h-[180px]" id="matchContainer"></div>
-      <button onclick="initMatchGame()" class="mt-3 w-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 text-xs py-2.5 rounded-xl transition font-medium">🔄 Új 4-es csomag</button>
+      <button onclick="initMatchGame(true)" class="mt-3 w-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 text-xs py-2.5 rounded-xl transition font-medium">🔄 Új 4-es csomag</button>
     </div>
 
     <!-- ================= 4. FÜL: KVÍZ ================= -->
@@ -120,6 +132,16 @@
   </div>
 
   <script>
+    // ================= GTM DATALAYER SEGÉDFÜGGVÉNY =================
+    window.dataLayer = window.dataLayer || [];
+    function trackEvent(eventName, params = {}) {
+      window.dataLayer.push({
+        event: eventName,
+        study_mode: studyMode,
+        ...params
+      });
+    }
+
     let allWords = [];     
     let activeWords = [];  
     let currentIndex = 0;
@@ -165,7 +187,13 @@
           activeWords[currentIndex].weight = Math.max(1, activeWords[currentIndex].weight - 1);
           saveWeightsToLocalStorage();
 
-          setTimeout(() => { nextVoiceCard(); }, 750);
+          // Helyes válasz utáni új sorsolás mérése (Kiejtés)
+          trackEvent('word_solved_next', {
+            game_mode: 'voice',
+            solved_word: activeWords[currentIndex].en
+          });
+
+          setTimeout(() => { nextVoiceCard(false); }, 750);
         } else {
           if (fb) {
             fb.className = "h-8 mt-2 text-xs font-semibold flex items-center justify-center text-rose-400";
@@ -184,6 +212,8 @@
 
     function setStudyMode(mode) {
       studyMode = mode;
+      trackEvent('ui_button_click', { button_name: 'study_mode_switch', selected_mode: mode });
+
       const btnNormal = document.getElementById('modeNormal');
       const btnSmart = document.getElementById('modeSmart');
       const ratingBox = document.getElementById('cardRatingBox');
@@ -240,6 +270,9 @@
     }
 
     function switchTab(index) {
+      const tabNames = ['flashcard', 'voice', 'match', 'quiz'];
+      trackEvent('ui_button_click', { button_name: 'switch_tab', tab_name: tabNames[index] || index });
+
       for (let i = 0; i < 4; i++) {
         document.getElementById(`tabContent${i}`).classList.add('hidden');
         document.getElementById(`tabBtn${i}`).className = "py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition flex flex-col items-center";
@@ -249,11 +282,13 @@
       const activeColors = ['bg-indigo-600 text-white shadow-sm', 'bg-violet-600 text-white shadow-sm', 'bg-amber-600 text-white shadow-sm', 'bg-emerald-600 text-white shadow-sm'];
       document.getElementById(`tabBtn${index}`).className = `py-2 text-xs font-medium rounded-lg ${activeColors[index]} transition flex flex-col items-center`;
 
-      if (index === 2 && activeWords.length > 0) initMatchGame();
+      if (index === 2 && activeWords.length > 0) initMatchGame(false);
       if (index === 3 && activeWords.length > 0) initQuiz();
     }
 
     async function loadWords() {
+      trackEvent('ui_button_click', { button_name: 'load_words' });
+
       const inputUrl = document.getElementById('csvUrl').value.trim();
       if (!inputUrl) {
         alert("Kérlek adj meg egy valid CSV URL-t!");
@@ -309,7 +344,7 @@
         document.getElementById('totalWordsInfo').innerText = `Összesen: ${allWords.length} szó`;
         document.getElementById('rangeSelectorContainer').classList.remove('hidden');
 
-        applyWordRange();
+        applyWordRange(false);
 
         setStatus(`Sikeresen betöltve: ${allWords.length} szó!`, "text-emerald-400");
       } catch (err) {
@@ -319,7 +354,10 @@
       }
     }
 
-    function applyWordRange() {
+    function applyWordRange(isUserClick = true) {
+      if (isUserClick) {
+        trackEvent('ui_button_click', { button_name: 'apply_word_range' });
+      }
       if (allWords.length === 0) return;
 
       let fromVal = parseInt(document.getElementById('rangeFrom').value);
@@ -345,7 +383,7 @@
 
       let activeTabId = document.querySelector('.tab-content:not(.hidden)').id;
       if (activeTabId === 'tabContent2') {
-        initMatchGame();
+        initMatchGame(false);
       } else if (activeTabId === 'tabContent3') {
         initQuiz();
       }
@@ -363,32 +401,46 @@
     function flipCard() {
       if (activeWords.length === 0) return;
       isFlipped = !isFlipped;
+      trackEvent('ui_button_click', { button_name: 'flip_card', flipped_to: isFlipped ? 'hu' : 'en' });
+
       document.getElementById('cardLabel').innerText = isFlipped ? "Magyar jelentés:" : "Angol szó:";
       document.getElementById('cardText').innerText = isFlipped ? activeWords[currentIndex].hu : activeWords[currentIndex].en;
       document.getElementById('cardHint').innerText = isFlipped ? "(Kattints az angolhoz)" : "(Kattints a fordításhoz)";
     }
 
-    function nextCard() {
+    function nextCard(isManualClick = true) {
       if (activeWords.length === 0) return;
+      if (isManualClick) {
+        trackEvent('ui_button_click', { button_name: 'next_card' });
+      }
       currentIndex = getNextSmartIndex();
       showCard();
     }
 
     function prevCard() {
       if (activeWords.length === 0) return;
+      trackEvent('ui_button_click', { button_name: 'prev_card' });
       currentIndex = (currentIndex - 1 + activeWords.length) % activeWords.length;
       showCard();
     }
 
     function rateWord(known) {
       if (activeWords.length === 0) return;
+      const solvedWord = activeWords[currentIndex].en;
+      trackEvent('ui_button_click', { button_name: known ? 'rate_known' : 'rate_unknown' });
+
       if (known) {
         activeWords[currentIndex].weight = Math.max(1, activeWords[currentIndex].weight - 1);
+        // Helyes válasz utáni új sorsolás mérése (Kártya)
+        trackEvent('word_solved_next', {
+          game_mode: 'flashcard',
+          solved_word: solvedWord
+        });
       } else {
         activeWords[currentIndex].weight += 3;
       }
       saveWeightsToLocalStorage();
-      nextCard();
+      nextCard(false);
     }
 
     function showVoiceCard() {
@@ -397,13 +449,17 @@
       document.getElementById('voiceFeedback').innerText = "";
     }
 
-    function nextVoiceCard() {
+    function nextVoiceCard(isManualClick = false) {
       if (activeWords.length === 0) return;
+      if (isManualClick) {
+        trackEvent('ui_button_click', { button_name: 'next_voice_card' });
+      }
       currentIndex = getNextSmartIndex();
       showVoiceCard();
     }
 
     function startListening() {
+      trackEvent('ui_button_click', { button_name: 'start_microphone' });
       if (activeWords.length === 0) return alert("Először töltsd be a szavakat!");
       if (recognition) {
         try { recognition.start(); } 
@@ -425,7 +481,10 @@
     let matchPairsLeft = 4;
     let wrongHuText = null;
 
-    function initMatchGame() {
+    function initMatchGame(isManualClick = false) {
+      if (isManualClick) {
+        trackEvent('ui_button_click', { button_name: 'new_match_pack' });
+      }
       if (activeWords.length < 4) {
         const container = document.getElementById('matchContainer');
         if(container) container.innerHTML = '<div class="text-xs text-rose-400 text-center col-span-2">A kiválasztott tartományban nincs elég (min. 4) szó a párosítóhoz!</div>';
@@ -543,8 +602,14 @@
           selectedHuItem = null;
 
           if (matchPairsLeft === 0) {
+            // Helyes válaszok utáni új 4-es csomag sorsolásának mérése (Párosító)
+            trackEvent('word_solved_next', {
+              game_mode: 'match',
+              solved_pack_size: 4
+            });
+
             setTimeout(() => {
-              initMatchGame();
+              initMatchGame(false);
             }, 300);
           }
         } else {
@@ -569,7 +634,7 @@
       }
     }
 
-    // ================= 4. FÜL: KVÍZ (Tökéletesített, független sorsolással) =================
+    // ================= 4. FÜL: KVÍZ =================
     function initQuiz() {
       if (activeWords.length < 4) {
         const qEl = document.getElementById('quizQuestion');
@@ -580,7 +645,6 @@
       }
       isQuizAnswering = false;
       
-      // Független, biztonságos sorsolás az activeWords-ből (Okos módban súlyozva, normál módban teljesen random)
       let randIdx = 0;
       if (studyMode === 'smart') {
         let totalWeight = 0;
@@ -633,11 +697,19 @@
       if (isQuizAnswering || !currentQuizWord) return;
       isQuizAnswering = true;
 
+      trackEvent('ui_button_click', { button_name: 'quiz_answer_option', is_correct: selected === correct });
+
       const baseClasses = "p-3 rounded-xl text-xs font-semibold transition border shadow-sm";
 
       if (selected === correct) {
         currentQuizWord.weight = Math.max(1, currentQuizWord.weight - 1);
         saveWeightsToLocalStorage();
+
+        // Helyes válasz utáni új sorsolás mérése (Kvíz)
+        trackEvent('word_solved_next', {
+          game_mode: 'quiz',
+          solved_word: currentQuizWord.en
+        });
 
         btnElement.className = `${baseClasses} bg-emerald-950/80 text-emerald-200 border-emerald-500 ring-2 ring-emerald-500/40`;
 
