@@ -19,35 +19,54 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-start p-4 selection:bg-indigo-500 selection:text-white">
 
   <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-slate-800/80 mt-2">
+
+    <!-- Zászlós Nyelvválasztó (1. kör: Angol, Német, Magyar) -->
+    <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
+      <span id="uiLangLabel" class="text-[11px] text-slate-400 font-medium">Felület nyelve:</span>
+      <div class="flex items-center gap-1.5">
+        <button id="langBtnEn" type="button" onclick="setUiLanguage('en')" title="English"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition flex items-center gap-1">
+          <span>🇬🇧</span><span class="text-[11px]">EN</span>
+        </button>
+        <button id="langBtnDe" type="button" onclick="setUiLanguage('de')" title="Deutsch"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition flex items-center gap-1">
+          <span>🇩🇪</span><span class="text-[11px]">DE</span>
+        </button>
+        <button id="langBtnHu" type="button" onclick="setUiLanguage('hu')" title="Magyar"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white border border-indigo-500 transition flex items-center gap-1 shadow-sm">
+          <span>🇭🇺</span><span class="text-[11px]">HU</span>
+        </button>
+      </div>
+    </div>
     
     <!-- Google Sheet CSV URL Beállítás -->
     <div class="mb-3">
-      <h1 class="text-base font-bold text-center mb-1 text-indigo-400 tracking-wide">🧠 Okos Szótanuló App</h1>
-      <p class="text-[11px] text-slate-400 text-center mb-2">1. oszlop: Angol | 2. oszlop: Magyar</p>
+      <h1 id="appTitle" class="text-base font-bold text-center mb-1 text-indigo-400 tracking-wide">🧠 Okos Szótanuló App</h1>
+      <p id="csvColumnsHint" class="text-[11px] text-slate-400 text-center mb-2">1. oszlop: Angol | 2. oszlop: Magyar</p>
       <input type="text" id="csvUrl" placeholder="Illeszd be a Google Sheet CSV URL-t" 
              class="w-full text-xs p-2.5 rounded-xl bg-slate-800/80 text-slate-200 border border-slate-700/80 focus:outline-none focus:border-indigo-500 transition">
-      <button onclick="loadWords()" class="mt-2 w-full bg-indigo-600 hover:bg-indigo-500 text-xs py-2.5 rounded-xl font-semibold shadow-lg shadow-indigo-600/20 transition">Szavak betöltése</button>
+      <button id="loadWordsBtn" onclick="loadWords()" class="mt-2 w-full bg-indigo-600 hover:bg-indigo-500 text-xs py-2.5 rounded-xl font-semibold shadow-lg shadow-indigo-600/20 transition">Szavak betöltése</button>
     </div>
 
     <!-- Különálló Tól - Ig Tartományválasztó -->
     <div id="rangeSelectorContainer" class="hidden mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
       <div class="flex justify-between items-center mb-1.5">
-        <span class="text-[11px] text-slate-400 font-medium">Egyedi szó tartomány:</span>
+        <span id="rangeLabel" class="text-[11px] text-slate-400 font-medium">Egyedi szó tartomány:</span>
         <span id="totalWordsInfo" class="text-[10px] text-indigo-400 font-semibold">Összesen: 0 szó</span>
       </div>
       <div class="grid grid-cols-2 gap-2 mb-2">
         <div>
-          <label for="rangeFrom" class="block text-[10px] text-slate-400 mb-0.5">Tól (szó sorszáma):</label>
+          <label for="rangeFrom" id="rangeFromLabel" class="block text-[10px] text-slate-400 mb-0.5">Tól (szó sorszáma):</label>
           <input type="number" id="rangeFrom" min="1" placeholder="Pl. 1000" 
                  class="w-full text-xs p-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700/80 focus:outline-none focus:border-indigo-500 transition">
         </div>
         <div>
-          <label for="rangeTo" class="block text-[10px] text-slate-400 mb-0.5">Ig (szó sorszáma):</label>
+          <label for="rangeTo" id="rangeToLabel" class="block text-[10px] text-slate-400 mb-0.5">Ig (szó sorszáma):</label>
           <input type="number" id="rangeTo" min="1" placeholder="Pl. 2000" 
                  class="w-full text-xs p-2 rounded-lg bg-slate-800/80 text-slate-200 border border-slate-700/80 focus:outline-none focus:border-indigo-500 transition">
         </div>
       </div>
-      <button onclick="applyWordRange()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-1.5 rounded-lg border border-slate-700/80 transition font-medium">Tartomány alkalmazása</button>
+      <button id="applyRangeBtn" onclick="applyWordRange()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-1.5 rounded-lg border border-slate-700/80 transition font-medium">Tartomány alkalmazása</button>
     </div>
 
     <!-- Hiba/Státusz üzenet kijelző -->
@@ -62,16 +81,16 @@
     <!-- 4 Lapfül Ikonokkal -->
     <div class="grid grid-cols-4 gap-1 bg-slate-950/80 p-1 rounded-xl mb-4 border border-slate-800">
       <button onclick="switchTab(0)" id="tabBtn0" class="py-2 text-xs font-medium rounded-lg bg-indigo-600 text-white transition flex flex-col items-center shadow-sm">
-        <span>🃏</span><span class="text-[10px] mt-0.5">Kártya</span>
+        <span>🃏</span><span id="tabLabel0" class="text-[10px] mt-0.5">Kártya</span>
       </button>
       <button onclick="switchTab(1)" id="tabBtn1" class="py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition flex flex-col items-center">
-        <span>🎤</span><span class="text-[10px] mt-0.5">Kiejtés</span>
+        <span>🎤</span><span id="tabLabel1" class="text-[10px] mt-0.5">Kiejtés</span>
       </button>
       <button onclick="switchTab(2)" id="tabBtn2" class="py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition flex flex-col items-center">
-        <span>🧩</span><span class="text-[10px] mt-0.5">Párosító</span>
+        <span>🧩</span><span id="tabLabel2" class="text-[10px] mt-0.5">Párosító</span>
       </button>
       <button onclick="switchTab(3)" id="tabBtn3" class="py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-white transition flex flex-col items-center">
-        <span>🧠</span><span class="text-[10px] mt-0.5">Kvíz</span>
+        <span>🧠</span><span id="tabLabel3" class="text-[10px] mt-0.5">Kvíz</span>
       </button>
     </div>
 
@@ -84,44 +103,44 @@
       </div>
       
       <div id="cardRatingBox" class="hidden grid grid-cols-2 gap-2 mt-3">
-        <button onclick="rateWord(false)" class="bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-800/60 py-2 rounded-xl text-xs font-medium transition">❌ Nem tudtam</button>
-        <button onclick="rateWord(true)" class="bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-800/60 py-2 rounded-xl text-xs font-medium transition">✓ Tudtam</button>
+        <button id="rateUnknownBtn" onclick="rateWord(false)" class="bg-rose-950/40 hover:bg-rose-900/50 text-rose-300 border border-rose-800/60 py-2 rounded-xl text-xs font-medium transition">❌ Nem tudtam</button>
+        <button id="rateKnownBtn" onclick="rateWord(true)" class="bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-800/60 py-2 rounded-xl text-xs font-medium transition">✓ Tudtam</button>
       </div>
 
       <div class="flex justify-between items-center mt-3">
-        <button onclick="prevCard()" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-medium border border-slate-700/60 transition">⬅ Előző</button>
+        <button id="prevCardBtn" onclick="prevCard()" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-medium border border-slate-700/60 transition">⬅ Előző</button>
         <span id="cardCounter" class="text-xs text-slate-400 font-medium">0 / 0</span>
-        <button onclick="nextCard()" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➡</button>
+        <button id="nextCardBtn" onclick="nextCard()" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➡</button>
       </div>
     </div>
 
     <!-- ================= 2. FÜL: KIEJTÉS (MIKROFONOS) ================= -->
     <div id="tabContent1" class="tab-content hidden">
       <div class="h-36 bg-slate-800/80 border border-slate-700/60 rounded-xl flex flex-col items-center justify-center p-4 shadow-inner">
-        <span class="text-xs text-violet-400 mb-1 uppercase tracking-wider font-medium">Mondd ki angolul:</span>
+        <span id="voicePromptLabel" class="text-xs text-violet-400 mb-1 uppercase tracking-wider font-medium">Mondd ki angolul:</span>
         <span id="voiceTargetHu" class="text-2xl font-bold text-center text-slate-100">...</span>
         <span id="voiceHint" class="text-xs text-slate-400 mt-2">Nyomd meg a mikrofont!</span>
       </div>
       <div id="voiceFeedback" class="h-8 mt-2 text-xs font-semibold flex items-center justify-center px-1 text-center"></div>
       <div class="flex justify-center items-center gap-4 mt-2">
-        <button onclick="startListening()" class="bg-violet-600 hover:bg-violet-500 text-white p-4 rounded-full shadow-lg shadow-violet-600/30 transition flex items-center justify-center scale-110">
+        <button id="micBtn" onclick="startListening()" class="bg-violet-600 hover:bg-violet-500 text-white p-4 rounded-full shadow-lg shadow-violet-600/30 transition flex items-center justify-center scale-110">
           🎤
         </button>
-        <button onclick="nextVoiceCard(true)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-5 py-2.5 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➔</button>
+        <button id="nextVoiceBtn" onclick="nextVoiceCard(true)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-5 py-2.5 rounded-xl text-xs font-medium border border-slate-700/60 transition">Következő ➔</button>
       </div>
     </div>
 
     <!-- ================= 3. FÜL: PÁROSÍTÓ JÁTÉK ================= -->
     <div id="tabContent2" class="tab-content hidden">
-      <div class="text-xs text-slate-400 text-center mb-2">Kattints egy rejtett angol szóra, majd a magyar párjára!</div>
+      <div id="matchInstruction" class="text-xs text-slate-400 text-center mb-2">Kattints egy rejtett angol szóra, majd a magyar párjára!</div>
       <div class="grid grid-cols-2 gap-3 min-h-[180px]" id="matchContainer"></div>
-      <button onclick="initMatchGame(true)" class="mt-3 w-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 text-xs py-2.5 rounded-xl transition font-medium">🔄 Új 4-es csomag</button>
+      <button id="newMatchPackBtn" onclick="initMatchGame(true)" class="mt-3 w-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 text-xs py-2.5 rounded-xl transition font-medium">🔄 Új 4-es csomag</button>
     </div>
 
     <!-- ================= 4. FÜL: KVÍZ ================= -->
     <div id="tabContent3" class="tab-content hidden">
       <div class="h-28 bg-slate-800/80 border border-slate-700/60 rounded-xl flex flex-col items-center justify-center p-3 shadow-inner">
-        <span class="text-xs text-emerald-400 mb-1 font-medium">Mit jelent ez angolul?</span>
+        <span id="quizQuestionLabel" class="text-xs text-emerald-400 mb-1 font-medium">Mit jelent ez angolul?</span>
         <span id="quizQuestion" class="text-xl font-bold text-center text-slate-100">...</span>
       </div>
       <div id="quizOptions" class="grid grid-cols-2 gap-2 mt-3"></div>
@@ -130,7 +149,7 @@
     <!-- ================= VISSZAJELZÉS ÉS HIBABEJELENTÉS ================= -->
     <div class="mt-4 pt-3 border-t border-slate-800/90 flex flex-col gap-2.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-400 font-medium">Tetszik az oldal használata?</span>
+        <span id="feedbackPrompt" class="text-[11px] text-slate-400 font-medium">Tetszik az oldal használata?</span>
         <div class="flex items-center gap-1.5">
           <button id="likeBtn" type="button" onclick="sendFeedback('like')"
                   class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-300 border border-slate-700/60 transition">
@@ -144,7 +163,7 @@
       </div>
       <div id="feedbackStatus" class="text-[11px] text-center text-slate-400 hidden"></div>
 
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSclmlolEg8YMD-ekMOnodPXdW6cWyo2naZBwjhDzImObrFWdw/viewform?usp=publish-editor"
+      <a id="bugReportLink" href="https://docs.google.com/forms/d/e/1FAIpQLSclmlolEg8YMD-ekMOnodPXdW6cWyo2naZBwjhDzImObrFWdw/viewform?usp=publish-editor"
          target="_blank" rel="noopener noreferrer"
          onclick="trackEvent('ui_button_click', { button_name: 'bug_report' })"
          class="w-full text-center bg-slate-800/60 hover:bg-slate-800 text-amber-300/90 hover:text-amber-200 border border-slate-700/60 text-xs py-2 rounded-xl transition font-medium">
@@ -155,11 +174,185 @@
   </div>
 
   <script>
+    // ================= KÜLSŐ JSON NYELVI FÁJLOK BETÖLTÉSE (`./locales/*.json`) =================
+    const FALLBACK_LOCALE = {
+      htmlLang: 'hu',
+      uiLangLabel: 'Felület nyelve:',
+      appTitle: '🧠 Okos Szótanuló App',
+      csvColumnsHint: '1. oszlop: Angol | 2. oszlop: Magyar',
+      csvUrlPlaceholder: 'Illeszd be a Google Sheet CSV URL-t',
+      loadWordsBtn: 'Szavak betöltése',
+      rangeLabel: 'Egyedi szó tartomány:',
+      totalWordsInfo: 'Összesen: {n} szó',
+      rangeFromLabel: 'Tól (szó sorszáma):',
+      rangeToLabel: 'Ig (szó sorszáma):',
+      rangeFromPlaceholder: 'Pl. 1000',
+      rangeToPlaceholder: 'Pl. 2000',
+      applyRangeBtn: 'Tartomány alkalmazása',
+      modeNormal: 'Hagyományos (Sorban)',
+      modeSmart: '🎯 Okos Ismétlés (Újak elöl)',
+      tab0: 'Kártya',
+      tab1: 'Kiejtés',
+      tab2: 'Párosító',
+      tab3: 'Kvíz',
+      cardPromptEmpty: 'Töltsd be a szavakat',
+      cardLabelEnNormal: 'Angol szó:',
+      cardLabelEnSmart: 'Angol szó (Súly: {weight}):',
+      cardLabelHu: 'Magyar jelentés:',
+      cardHintToHu: '(Kattints a fordításhoz)',
+      cardHintToEn: '(Kattints az angolhoz)',
+      rateUnknownBtn: '❌ Nem tudtam',
+      rateKnownBtn: '✓ Tudtam',
+      prevCardBtn: '⬅ Előző',
+      nextCardBtn: 'Következő ➡',
+      voicePromptLabel: 'Mondd ki angolul:',
+      voiceHint: 'Nyomd meg a mikrofont!',
+      nextVoiceBtn: 'Következő ➔',
+      voiceListening: 'Hallgatlak... Beszélj!',
+      voiceCorrect: '✓ Helyes! ("{spoken}")',
+      voiceWrong: '✗ Hallott: "{spoken}". Helyes: <b>{target}</b>',
+      voiceNoSpeech: 'Nem hallottam tisztán, próbáld újra.',
+      matchInstruction: 'Kattints egy rejtett angol szóra, majd a magyar párjára!',
+      matchHiddenAudio: '🔒 <i>(Kattints a hangért)</i>',
+      newMatchPackBtn: '🔄 Új 4-es csomag',
+      matchNotEnough: 'A kiválasztott tartományban nincs elég (min. 4) szó a párosítóhoz!',
+      quizQuestionLabel: 'Mit jelent ez angolul?',
+      quizNotEnoughTitle: 'Nincs elég szó!',
+      quizNotEnoughDesc: 'Legalább 4 szó szükséges a tartományban a kvízhez!',
+      feedbackPrompt: 'Tetszik az oldal használata?',
+      likeBtn: '👍 Tetszett',
+      dislikeBtn: '👎 Nem tetszett',
+      feedbackThanksLike: 'Köszönjük a pozitív visszajelzést!',
+      feedbackThanksDislike: 'Köszi a jelzést! Ha konkrét gondot látsz, a Hibabejelentés gombbal jelezheted.',
+      bugReportLink: '🐞 Hibabejelentés',
+      statusLoading: 'Betöltés folyamatban...',
+      statusPrivateSheet: 'Hiba: A Google Sheet nem nyilvános! (Közzététel szükséges)',
+      statusNoWords: 'Nem találtunk szavakat a megadott helyen.',
+      statusLoaded: 'Sikeresen betöltve: {n} szó!',
+      statusLoadError: 'Hiba a betöltés során. Nézd meg a konzolt!',
+      alertMissingUrl: 'Kérlek adj meg egy valid CSV URL-t!',
+      alertPrivateSheet: 'Hiba: A Google Sheet nem nyilvános! Ellenőrizd a webes közzétételt.',
+      alertNoWords: 'Nem találtunk szavakat a megadott helyen.',
+      alertLoadError: 'Nem sikerült betölteni a CSV-t. Ellenőrizd a linket!',
+      alertRangeOrder: "A 'Tól' érték nem lehet nagyobb, mint az 'Ig' érték!",
+      alertRangeEmpty: 'A megadott tartományban nincsenek szavak!',
+      alertLoadWordsFirst: 'Először töltsd be a szavakat!',
+      alertNoSpeechApi: 'A böngésződ nem támogatja a beépített beszédfelismerést.'
+    };
+
+    const SUPPORTED_LANGS = ['hu', 'en', 'de'];
+    const localeCache = { hu: FALLBACK_LOCALE };
+    let currentUiLang = 'hu';
+
+    async function loadLocaleFile(lang) {
+      if (!SUPPORTED_LANGS.includes(lang)) return FALLBACK_LOCALE;
+      if (localeCache[lang]) return localeCache[lang];
+
+      try {
+        const res = await fetch(`./locales/${lang}.json`, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        localeCache[lang] = { ...FALLBACK_LOCALE, ...json };
+      } catch (err) {
+        console.warn(`Nem sikerült betölteni a ./locales/${lang}.json fájlt, tartalék szótár használatban.`, err);
+        localeCache[lang] = { ...FALLBACK_LOCALE };
+      }
+      return localeCache[lang];
+    }
+
+    function t(key, vars = {}) {
+      const dict = localeCache[currentUiLang] || FALLBACK_LOCALE;
+      let text = dict[key] !== undefined ? dict[key] : FALLBACK_LOCALE[key];
+      if (typeof text !== 'string') return '';
+      Object.keys(vars).forEach((k) => {
+        text = text.replaceAll(`{${k}}`, String(vars[k]));
+      });
+      return text;
+    }
+
+    function renderLocalizedTexts() {
+      document.documentElement.lang = t('htmlLang') || 'hu';
+
+      const btnMap = {
+        en: document.getElementById('langBtnEn'),
+        de: document.getElementById('langBtnDe'),
+        hu: document.getElementById('langBtnHu')
+      };
+      const activeBtnClass = "px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-600 text-white border border-indigo-500 transition flex items-center gap-1 shadow-sm";
+      const inactiveBtnClass = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/60 transition flex items-center gap-1";
+
+      Object.keys(btnMap).forEach((k) => {
+        if (btnMap[k]) {
+          btnMap[k].className = k === currentUiLang ? activeBtnClass : inactiveBtnClass;
+        }
+      });
+
+      document.getElementById('uiLangLabel').innerText = t('uiLangLabel');
+      document.getElementById('appTitle').innerText = t('appTitle');
+      document.getElementById('csvColumnsHint').innerText = t('csvColumnsHint');
+      document.getElementById('csvUrl').placeholder = t('csvUrlPlaceholder');
+      document.getElementById('loadWordsBtn').innerText = t('loadWordsBtn');
+      document.getElementById('rangeLabel').innerText = t('rangeLabel');
+      document.getElementById('totalWordsInfo').innerText = t('totalWordsInfo', { n: allWords.length });
+      document.getElementById('rangeFromLabel').innerText = t('rangeFromLabel');
+      document.getElementById('rangeToLabel').innerText = t('rangeToLabel');
+      document.getElementById('rangeFrom').placeholder = t('rangeFromPlaceholder');
+      document.getElementById('rangeTo').placeholder = t('rangeToPlaceholder');
+      document.getElementById('applyRangeBtn').innerText = t('applyRangeBtn');
+      document.getElementById('modeNormal').innerText = t('modeNormal');
+      document.getElementById('modeSmart').innerText = t('modeSmart');
+      document.getElementById('tabLabel0').innerText = t('tab0');
+      document.getElementById('tabLabel1').innerText = t('tab1');
+      document.getElementById('tabLabel2').innerText = t('tab2');
+      document.getElementById('tabLabel3').innerText = t('tab3');
+      document.getElementById('rateUnknownBtn').innerText = t('rateUnknownBtn');
+      document.getElementById('rateKnownBtn').innerText = t('rateKnownBtn');
+      document.getElementById('prevCardBtn').innerText = t('prevCardBtn');
+      document.getElementById('nextCardBtn').innerText = t('nextCardBtn');
+      document.getElementById('voicePromptLabel').innerText = t('voicePromptLabel');
+      document.getElementById('voiceHint').innerText = t('voiceHint');
+      document.getElementById('nextVoiceBtn').innerText = t('nextVoiceBtn');
+      document.getElementById('matchInstruction').innerText = t('matchInstruction');
+      document.getElementById('newMatchPackBtn').innerText = t('newMatchPackBtn');
+      document.getElementById('quizQuestionLabel').innerText = t('quizQuestionLabel');
+      document.getElementById('feedbackPrompt').innerText = t('feedbackPrompt');
+      document.getElementById('likeBtn').innerText = t('likeBtn');
+      document.getElementById('dislikeBtn').innerText = t('dislikeBtn');
+      document.getElementById('bugReportLink').innerText = t('bugReportLink');
+
+      if (activeWords.length === 0) {
+        document.getElementById('cardText').innerText = t('cardPromptEmpty');
+        document.getElementById('cardHint').innerText = t('cardHintToHu');
+      } else {
+        showCard();
+      }
+
+      const savedFeedback = localStorage.getItem('userFeedback');
+      if (savedFeedback === 'like' || savedFeedback === 'dislike') {
+        updateFeedbackUI(savedFeedback);
+      }
+
+      if (activeWords.length >= 4) {
+        const activeTabId = document.querySelector('.tab-content:not(.hidden)')?.id;
+        if (activeTabId === 'tabContent2') renderMatchBoard();
+      }
+    }
+
+    async function setUiLanguage(lang) {
+      if (!SUPPORTED_LANGS.includes(lang)) return;
+      currentUiLang = lang;
+      localStorage.setItem('uiLang', lang);
+      await loadLocaleFile(lang);
+      renderLocalizedTexts();
+      trackEvent('ui_button_click', { button_name: 'switch_ui_language', selected_ui_lang: lang });
+    }
+
     // ================= GA4 (G-3CHRQ5CRJS) + DATALAYER SEGÉDFÜGGVÉNY =================
     window.dataLayer = window.dataLayer || [];
     function trackEvent(eventName, params = {}) {
       const payload = {
         study_mode: studyMode,
+        ui_lang: currentUiLang,
         ...params
       };
       if (typeof gtag === 'function') {
@@ -199,18 +392,23 @@
       if (type === 'like') {
         likeBtn.className = `${baseClass} bg-emerald-950/80 text-emerald-200 border-emerald-500 ring-1 ring-emerald-500/40`;
         statusEl.className = "text-[11px] text-center text-emerald-400 font-medium";
-        statusEl.innerText = "Köszönjük a pozitív visszajelzést!";
+        statusEl.innerText = t('feedbackThanksLike');
       } else if (type === 'dislike') {
         dislikeBtn.className = `${baseClass} bg-rose-950/80 text-rose-200 border-rose-500 ring-1 ring-rose-500/40`;
         statusEl.className = "text-[11px] text-center text-rose-400 font-medium";
-        statusEl.innerText = "Köszi a jelzést! Ha konkrét gondot látsz, a Hibabejelentés gombbal jelezheted.";
+        statusEl.innerText = t('feedbackThanksDislike');
       }
     }
 
-    (function initSavedFeedback() {
-      const saved = localStorage.getItem('userFeedback');
-      if (saved === 'like' || saved === 'dislike') {
-        updateFeedbackUI(saved);
+    (async function initSavedPreferences() {
+      const savedLang = localStorage.getItem('uiLang');
+      currentUiLang = SUPPORTED_LANGS.includes(savedLang) ? savedLang : 'hu';
+      await loadLocaleFile(currentUiLang);
+      renderLocalizedTexts();
+
+      const savedFeedback = localStorage.getItem('userFeedback');
+      if (savedFeedback === 'like' || savedFeedback === 'dislike') {
+        updateFeedbackUI(savedFeedback);
       }
     })();
 
@@ -234,7 +432,7 @@
         const fb = document.getElementById('voiceFeedback');
         if (fb) {
           fb.className = "h-8 mt-2 text-xs font-semibold flex items-center justify-center text-amber-400";
-          fb.innerText = "Hallgatlak... Beszélj!";
+          fb.innerText = t('voiceListening');
         }
       };
 
@@ -246,7 +444,7 @@
         if (spokenText === targetWord) {
           if (fb) {
             fb.className = "h-8 mt-2 text-xs font-semibold flex items-center justify-center text-emerald-400";
-            fb.innerText = `✓ Helyes! ("${spokenText}")`;
+            fb.innerText = t('voiceCorrect', { spoken: spokenText });
           }
           activeWords[currentIndex].weight = Math.max(1, activeWords[currentIndex].weight - 1);
           saveWeightsToLocalStorage();
@@ -260,7 +458,7 @@
         } else {
           if (fb) {
             fb.className = "h-8 mt-2 text-xs font-semibold flex items-center justify-center text-rose-400";
-            fb.innerHTML = `✗ Hallott: "${spokenText}". Helyes: <b>${activeWords[currentIndex].en}</b>`;
+            fb.innerHTML = t('voiceWrong', { spoken: spokenText, target: activeWords[currentIndex].en });
           }
           activeWords[currentIndex].weight += 2;
           saveWeightsToLocalStorage();
@@ -269,7 +467,7 @@
 
       recognition.onerror = () => {
         const fb = document.getElementById('voiceFeedback');
-        if (fb) fb.innerText = "Nem hallottam tisztán, próbáld újra.";
+        if (fb) fb.innerText = t('voiceNoSpeech');
       };
     }
 
@@ -354,7 +552,7 @@
 
       const inputUrl = document.getElementById('csvUrl').value.trim();
       if (!inputUrl) {
-        alert("Kérlek adj meg egy valid CSV URL-t!");
+        alert(t('alertMissingUrl'));
         return;
       }
 
@@ -363,7 +561,7 @@
         csvUrl = csvUrl.replace(/\/edit.*$/, '/export?format=csv');
       }
 
-      setStatus("Betöltés folyamatban...");
+      setStatus(t('statusLoading'));
 
       try {
         const response = await fetch(csvUrl);
@@ -371,8 +569,8 @@
         
         const data = await response.text();
         if (data.trim().startsWith('<!DOCTYPE html>')) {
-          setStatus("Hiba: A Google Sheet nem nyilvános! (Közzététel szükséges)", "text-rose-400");
-          alert("Hiba: A Google Sheet nem nyilvános! Ellenőrizd a webes közzétételt.");
+          setStatus(t('statusPrivateSheet'), "text-rose-400");
+          alert(t('alertPrivateSheet'));
           return;
         }
 
@@ -395,8 +593,8 @@
 
         allWords = validWords;
         if (allWords.length === 0) {
-          setStatus("Nem találtunk szavakat a megadott helyen.", "text-rose-400");
-          alert("Nem találtunk szavakat a megadott helyen.");
+          setStatus(t('statusNoWords'), "text-rose-400");
+          alert(t('alertNoWords'));
           return;
         }
 
@@ -404,16 +602,16 @@
 
         document.getElementById('rangeFrom').value = 1;
         document.getElementById('rangeTo').value = allWords.length;
-        document.getElementById('totalWordsInfo').innerText = `Összesen: ${allWords.length} szó`;
+        document.getElementById('totalWordsInfo').innerText = t('totalWordsInfo', { n: allWords.length });
         document.getElementById('rangeSelectorContainer').classList.remove('hidden');
 
         applyWordRange(false);
 
-        setStatus(`Sikeresen betöltve: ${allWords.length} szó!`, "text-emerald-400");
+        setStatus(t('statusLoaded', { n: allWords.length }), "text-emerald-400");
       } catch (err) {
         console.error(err);
-        setStatus("Hiba a betöltés során. Nézd meg a konzolt!", "text-rose-400");
-        alert("Nem sikerült betölteni a CSV-t. Ellenőrizd a linket!");
+        setStatus(t('statusLoadError'), "text-rose-400");
+        alert(t('alertLoadError'));
       }
     }
 
@@ -429,14 +627,14 @@
       if (isNaN(fromVal) || fromVal < 1) fromVal = 1;
       if (isNaN(toVal) || toVal > allWords.length) toVal = allWords.length;
       if (fromVal > toVal) {
-        alert("A 'Tól' érték nem lehet nagyobb, mint az 'Ig' érték!");
+        alert(t('alertRangeOrder'));
         return;
       }
 
       activeWords = allWords.slice(fromVal - 1, toVal);
 
       if (activeWords.length === 0) {
-        alert("A megadott tartományban nincsenek szavak!");
+        alert(t('alertRangeEmpty'));
         return;
       }
 
@@ -452,12 +650,19 @@
       }
     }
 
+    function getEnCardLabel() {
+      if (studyMode === 'smart') {
+        return t('cardLabelEnSmart', { weight: activeWords[currentIndex].weight });
+      }
+      return t('cardLabelEnNormal');
+    }
+
     function showCard() {
       if (activeWords.length === 0) return;
       isFlipped = false;
-      document.getElementById('cardLabel').innerText = studyMode === 'smart' ? `Angol szó (Súly: ${activeWords[currentIndex].weight}):` : "Angol szó:";
+      document.getElementById('cardLabel').innerText = getEnCardLabel();
       document.getElementById('cardText').innerText = activeWords[currentIndex].en;
-      document.getElementById('cardHint').innerText = "(Kattints a fordításhoz)";
+      document.getElementById('cardHint').innerText = t('cardHintToHu');
       document.getElementById('cardCounter').innerText = `${currentIndex + 1} / ${activeWords.length}`;
     }
 
@@ -466,9 +671,9 @@
       isFlipped = !isFlipped;
       trackEvent('ui_button_click', { button_name: 'flip_card', flipped_to: isFlipped ? 'hu' : 'en' });
 
-      document.getElementById('cardLabel').innerText = isFlipped ? "Magyar jelentés:" : "Angol szó:";
+      document.getElementById('cardLabel').innerText = isFlipped ? t('cardLabelHu') : getEnCardLabel();
       document.getElementById('cardText').innerText = isFlipped ? activeWords[currentIndex].hu : activeWords[currentIndex].en;
-      document.getElementById('cardHint').innerText = isFlipped ? "(Kattints az angolhoz)" : "(Kattints a fordításhoz)";
+      document.getElementById('cardHint').innerText = isFlipped ? t('cardHintToEn') : t('cardHintToHu');
     }
 
     function nextCard(isManualClick = true) {
@@ -522,12 +727,12 @@
 
     function startListening() {
       trackEvent('ui_button_click', { button_name: 'start_microphone' });
-      if (activeWords.length === 0) return alert("Először töltsd be a szavakat!");
+      if (activeWords.length === 0) return alert(t('alertLoadWordsFirst'));
       if (recognition) {
         try { recognition.start(); } 
         catch (e) { recognition.stop(); setTimeout(() => recognition.start(), 100); }
       } else {
-        alert("A böngésződ nem támogatja a beépített beszédfelismerést.");
+        alert(t('alertNoSpeechApi'));
       }
     }
 
@@ -549,7 +754,7 @@
       }
       if (activeWords.length < 4) {
         const container = document.getElementById('matchContainer');
-        if(container) container.innerHTML = '<div class="text-xs text-rose-400 text-center col-span-2">A kiválasztott tartományban nincs elég (min. 4) szó a párosítóhoz!</div>';
+        if(container) container.innerHTML = `<div class="text-xs text-rose-400 text-center col-span-2">${t('matchNotEnough')}</div>`;
         return;
       }
       
@@ -595,7 +800,7 @@
         
         let content = item.matched 
           ? `<span class="text-emerald-300 font-bold">${item.en}</span>` 
-          : `🔒 <i>(Kattints a hangért)</i>`;
+          : t('matchHiddenAudio');
 
         html += `<div onclick="selectEnIndex(${idx})" class="p-2.5 rounded-xl border text-xs font-semibold cursor-pointer text-center flex items-center justify-center h-12 transition shadow-sm ${bgClass}">
                   ${content}
@@ -700,8 +905,8 @@
       if (activeWords.length < 4) {
         const qEl = document.getElementById('quizQuestion');
         const optContainer = document.getElementById('quizOptions');
-        if(qEl) qEl.innerText = "Nincs elég szó!";
-        if(optContainer) optContainer.innerHTML = '<div class="text-xs text-rose-400 text-center col-span-2">Legalább 4 szó szükséges a tartományban a kvízhez!</div>';
+        if(qEl) qEl.innerText = t('quizNotEnoughTitle');
+        if(optContainer) optContainer.innerHTML = `<div class="text-xs text-rose-400 text-center col-span-2">${t('quizNotEnoughDesc')}</div>`;
         return;
       }
       isQuizAnswering = false;
